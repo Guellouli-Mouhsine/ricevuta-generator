@@ -1,2 +1,60 @@
-# ricevuta-generator
-Python script that generates professional receipts in PDF format for freelance work.
+# Ricevuta Generator
+
+A small Python script that creates a PDF receipt for an Italian occasional service (*prestazione occasionale*).
+
+You enter:
+
+- your full name (the provider)
+- the client name
+- a short description of the service
+- the gross amount in euros
+
+The script calculates the 20% withholding tax (*ritenuta d'acconto*) and the net amount, then saves the receipt as `ricevuta.pdf`.
+
+## Requirements
+
+- Python 3
+- ReportLab
+
+Install ReportLab with:
+
+```bash
+pip install reportlab
+```
+
+## How to use
+
+```bash
+python ricevuta_generator.py
+```
+
+Example input:
+
+```text
+Your full name: Mario Rossi
+Client name: Example Company
+Service description: Small Python script for CSV cleanup
+Gross amount in euros (example: 100 or 100,50): 100
+```
+
+Example output:
+
+```text
+Done. Created: ricevuta.pdf
+Withholding (20%): 20,00 EUR
+Net amount: 80,00 EUR
+```
+
+## Notes
+
+- Amounts can be written with a dot or a comma, for example `100.50` or `100,50`.
+- For amounts over 77.47 EUR, the receipt includes a note about the possible 2.00 EUR stamp duty (*marca da bollo*).
+- This is a learning and portfolio project, not tax advice. Italian tax rules can change and depend on your situation, so check the current rules with a qualified professional before using a receipt for real work.
+
+## What I learned
+
+- Reading user input with `input()`
+- Converting text to numbers with `float()`
+- Basic validation with `while` loops and `try` / `except`
+- Creating a PDF with ReportLab
+- Formatting money values for an Italian document
