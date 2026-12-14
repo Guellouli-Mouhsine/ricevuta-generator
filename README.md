@@ -9,7 +9,7 @@ You enter:
 - a short description of the service
 - the gross amount in euros
 
-The script calculates the 20% withholding tax (*ritenuta d'acconto*) and the net amount, then saves the receipt as `ricevuta.pdf`, signed with an elegant signature font (Great Vibes, downloaded automatically on first run if needed).
+For a direct client, the script calculates the 20% withholding tax (*ritenuta d'acconto*) and the net amount. If the payment came through a website like Fiverr or Upwork, the receipt shows only the amount received: no gross amount and no withholding line, because the website already took its fee. The receipt is saved as `ricevuta.pdf`, signed with an elegant signature font (Great Vibes, downloaded automatically on first run if needed).
 
 ## Requirements
 

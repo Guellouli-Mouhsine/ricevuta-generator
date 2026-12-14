@@ -72,10 +72,21 @@ def parse_amount(text):
     return Decimal(cleaned).quantize(CENT, rounding=ROUND_HALF_UP)
 
 
-def ask_amount():
+def ask_yes_no(question):
+    """Ask a yes/no question. Accepts yes/no and si/no."""
+    while True:
+        answer = input(question).strip().lower()
+        if answer in ("yes", "y", "si", "sì", "s"):
+            return True
+        if answer in ("no", "n"):
+            return False
+        print("Please write yes or no.")
+
+
+def ask_amount(label="Gross amount"):
     """Ask for a positive amount, in Italian or English style."""
     while True:
-        text = input("Gross amount in euros (example: 100 or 1.000,50): ")
+        text = input(f"{label} in euros (example: 100 or 1.000,50): ")
         try:
             amount = parse_amount(text)
         except InvalidOperation:
@@ -107,7 +118,8 @@ def signature_font():
         return "Times-Italic"
 
 
-def create_receipt(provider, client, description, gross_amount, filename):
+def create_receipt(provider, client, description, gross_amount, filename,
+                   via_website=False):
     withholding = (gross_amount * Decimal("0.20")).quantize(
         CENT, rounding=ROUND_HALF_UP
     )
@@ -132,14 +144,20 @@ def create_receipt(provider, client, description, gross_amount, filename):
     line("Descrizione della prestazione", bold=True)
     line(description, space=36)
 
-    line(f"Compenso lordo: {money(gross_amount)}")
-    line(f"Ritenuta d'acconto (20%): -{money(withholding)}")
-    line(f"Netto a pagare: {money(net_amount)}", bold=True, space=40)
+    if via_website:
+        # The website already took its fee: show only the money received.
+        # No gross amount and no withholding line on the receipt.
+        line(f"Importo ricevuto: {money(gross_amount)}", bold=True, space=40)
+        line("Pagamento ricevuto tramite piattaforma online.", size=10, space=30)
+    else:
+        line(f"Compenso lordo: {money(gross_amount)}")
+        line(f"Ritenuta d'acconto (20%): -{money(withholding)}")
+        line(f"Netto a pagare: {money(net_amount)}", bold=True, space=40)
 
-    line("Prestazione occasionale non soggetta a IVA ai sensi", size=10, space=16)
-    line("dell'art. 5 del DPR 633/1972.", size=10, space=16)
-    line("Ritenuta d'acconto ai sensi dell'art. 25 del DPR 600/1973,", size=10, space=16)
-    line("se il cliente e' sostituto d'imposta.", size=10, space=30)
+        line("Prestazione occasionale non soggetta a IVA ai sensi", size=10, space=16)
+        line("dell'art. 5 del DPR 633/1972.", size=10, space=16)
+        line("Ritenuta d'acconto ai sensi dell'art. 25 del DPR 600/1973,", size=10, space=16)
+        line("se il cliente e' sostituto d'imposta.", size=10, space=30)
 
     if gross_amount > Decimal("77.47"):
         line("Nota: per importi sopra 77,47 EUR puo' essere necessaria", size=10, space=16)
@@ -159,16 +177,27 @@ def main():
     provider = ask_text("Your full name: ")
     client = ask_text("Client name: ")
     description = ask_text("Service description: ")
-    gross_amount = ask_amount()
+    via_website = ask_yes_no(
+        "Did you receive the payment through a website "
+        "like Fiverr or Upwork? (yes/no): "
+    )
+    if via_website:
+        amount = ask_amount("Amount received")
+    else:
+        amount = ask_amount("Gross amount")
 
     filename = "ricevuta.pdf"
     withholding, net_amount = create_receipt(
-        provider, client, description, gross_amount, filename
+        provider, client, description, amount, filename,
+        via_website=via_website,
     )
 
     print(f"\nDone. Created: {filename}")
-    print(f"Withholding (20%): {money(withholding)}")
-    print(f"Net amount: {money(net_amount)}")
+    if via_website:
+        print(f"Amount received: {money(amount)}")
+    else:
+        print(f"Withholding (20%): {money(withholding)}")
+        print(f"Net amount: {money(net_amount)}")
 
 
 if __name__ == "__main__":
