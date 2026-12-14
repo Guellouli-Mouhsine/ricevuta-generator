@@ -9,7 +9,7 @@ You enter:
 - a short description of the service
 - the gross amount in euros
 
-The script calculates the 20% withholding tax (*ritenuta d'acconto*) and the net amount, then saves the receipt as `ricevuta.pdf`.
+The script calculates the 20% withholding tax (*ritenuta d'acconto*) and the net amount, then saves the receipt as `ricevuta.pdf`, signed with an elegant signature font (Great Vibes, downloaded automatically on first run if needed).
 
 ## Requirements
 
@@ -47,7 +47,7 @@ Net amount: 80,00 EUR
 
 ## Notes
 
-- Amounts can be written with a dot or a comma, for example `100.50` or `100,50`.
+- Amounts can be written in Italian or English style, for example `100`, `100.50`, `100,50`, `1.000,50`, `1,000.50` or `100 EUR`. Money is calculated with `Decimal` and rounded to cents.
 - For amounts over 77.47 EUR, the receipt includes a note about the possible 2.00 EUR stamp duty (*marca da bollo*).
 - This is a learning and portfolio project, not tax advice. Italian tax rules can change and depend on your situation, so check the current rules with a qualified professional before using a receipt for real work.
 
