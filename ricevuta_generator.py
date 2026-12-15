@@ -6,6 +6,7 @@ d'acconto) and the net amount, then saves a PDF receipt signed with an
 elegant signature font.
 """
 
+import re
 import urllib.request
 from datetime import date
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
@@ -22,6 +23,7 @@ FONT_URL = (
     "GreatVibes-Regular.ttf"
 )
 FONT_PATH = Path(__file__).parent / "fonts" / "GreatVibes-Regular.ttf"
+RECEIPTS_DIR = Path(__file__).parent / "ricevute"
 CENT = Decimal("0.01")
 
 
@@ -105,6 +107,25 @@ def money(amount):
     return text + " EUR"
 
 
+def receipt_path(client):
+    """Return a new path like ricevute/Ricevuta-MarioRossi.pdf.
+
+    Spaces and characters that Windows does not allow in file names are
+    removed. If a receipt for the same client already exists, a number is
+    added (Ricevuta-MarioRossi-2.pdf) so old receipts are never replaced.
+    """
+    safe_name = re.sub(r"[^A-Za-z0-9_-]+", "", client.replace(" ", ""))
+    if not safe_name:
+        safe_name = "Cliente"
+    RECEIPTS_DIR.mkdir(parents=True, exist_ok=True)
+    path = RECEIPTS_DIR / f"Ricevuta-{safe_name}.pdf"
+    number = 2
+    while path.exists():
+        path = RECEIPTS_DIR / f"Ricevuta-{safe_name}-{number}.pdf"
+        number += 1
+    return path
+
+
 def signature_font():
     """Return an elegant signature font, downloading it once if needed."""
     try:
@@ -126,7 +147,7 @@ def create_receipt(provider, client, description, gross_amount, filename,
     net_amount = gross_amount - withholding
     today = date.today().strftime("%d/%m/%Y")
 
-    pdf = canvas.Canvas(filename, pagesize=A4)
+    pdf = canvas.Canvas(str(filename), pagesize=A4)
     width, height = A4
     y = height - 70
 
@@ -186,7 +207,7 @@ def main():
     else:
         amount = ask_amount("Gross amount")
 
-    filename = "ricevuta.pdf"
+    filename = receipt_path(client)
     withholding, net_amount = create_receipt(
         provider, client, description, amount, filename,
         via_website=via_website,

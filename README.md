@@ -9,7 +9,7 @@ You enter:
 - a short description of the service
 - the gross amount in euros
 
-For a direct client, the script calculates the 20% withholding tax (*ritenuta d'acconto*) and the net amount. If the payment came through a website like Fiverr or Upwork, the receipt shows only the amount received: no gross amount and no withholding line, because the website already took its fee. The receipt is saved as `ricevuta.pdf`, signed with an elegant signature font (Great Vibes, downloaded automatically on first run if needed).
+For a direct client, the script calculates the 20% withholding tax (*ritenuta d'acconto*) and the net amount. If the payment came through a website like Fiverr or Upwork, the receipt shows only the amount received: no gross amount and no withholding line, because the website already took its fee. Each receipt is saved in a `ricevute` folder with the client name, for example `ricevute/Ricevuta-ExampleCompany.pdf`. A second receipt for the same client gets a number (`Ricevuta-ExampleCompany-2.pdf`), so old receipts are never replaced. The receipt is signed with an elegant signature font (Great Vibes, downloaded automatically on first run if needed).
 
 ## Requirements
 
@@ -40,7 +40,7 @@ Gross amount in euros (example: 100 or 100,50): 100
 Example output:
 
 ```text
-Done. Created: ricevuta.pdf
+Done. Created: ricevute/Ricevuta-ExampleCompany.pdf
 Withholding (20%): 20,00 EUR
 Net amount: 80,00 EUR
 ```
